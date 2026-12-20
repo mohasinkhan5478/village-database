@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Gaon - Advance Village Database Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-light: #ccfbf1;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .navbar {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: #99f6e4;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.25rem;
+      flex: 1;
+    }
+
+    /* Stepper / Navigation Tabs */
+    .stepper-wrapper {
+      background: var(--surface);
+      padding: 12px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 1.75rem;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      color: var(--text-muted);
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .step-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: #99f6e4;
+      font-weight: 600;
+    }
+
+    .step-btn.completed .step-num {
+      background: var(--success);
+      color: white;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--primary);
+      color: white;
+    }
+
+    .step-label {
+      font-size: 0.88rem;
+      line-height: 1.25;
+    }
+
+    .step-sub {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      display: block;
+      font-weight: 400;
+    }
+
+    /* Card Layout */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 2rem;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    label span.req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #f8fafc;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      background: white;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: white;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-danger-sm {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: #fecaca;
+    }
+
+    .form-footer {
+      margin-top: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Active Citizen Banner */
+    .citizen-banner {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .citizen-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.88rem;
+    }
+
+    .citizen-meta div strong {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.04em;
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin-top: 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f8fafc;
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-progress { background: #dbeafe; color: #1d4ed8; }
+    .badge-resolved { background: #d1fae5; color: #047857; }
+    .badge-urgent { background: #fee2e2; color: #b91c1c; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      border-radius: 12px;
+    }
+
+    .stat-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-card h3 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-top: 6px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 768px) {
+      .stepper-wrapper {
+        grid-template-columns: 1fr 1fr;
+      }
+      .navbar {
+        padding: 1rem;
+      }
+      .card {
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+      </div>
+      <div>
+        <h1>Smart Village Portal</h1>
+        <p>Advance Village Database & Complaint System</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline" onclick="startNewHousehold()">+ New Household</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stepper Navigation -->
+    <div class="stepper-wrapper">
+      <button class="step-btn active" id="nav-step-1" onclick="goToStep(1)">
+        <span class="step-num">1</span>
+        <div class="step-label">
+          Verification
+          <span class="step-sub">Phone, CNIC & DOB</span>
+        </div>
+      </button>
+
+      <button class="step-btn" id="nav-step-2" onclick="goToStep(2)" disabled>
+        <span class="step-num">2</span>
+        <div class="step-label">
+          Family Members
+          <span class="step-sub">Add Household Data</span>
+        </div>
+      </button>
+
+      <button class="step-btn" id="nav-step-3" onclick="goToStep(3)" disabled>
+        <span class="step-num">3</span>
+        <div class="step-label">
+          Complaints
+          <span class="step-sub">Report & Track Issues</span>
+        </div>
+      </button>
+
+      <button class="step-btn" id="nav-step-4" onclick="goToStep(4)">
+        <span class="step-num">4</span>
+        <div class="step-label">
+          Village Database
+          <span class="step-sub">All Records & Stats</span>
+        </div>
+      </button>
+    </div>
+
+    <!-- STEP 1: Phone, CNIC & DOB -->
+    <section id="step-1" class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Step 1: Citizen Primary Verification</h2>
+          <p class="card-subtitle">Shuru karne ke liye apna Phone Number, CNIC aur Date of Birth darj karein.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="fillDemoCitizen()">Demo Data Fill</button>
+      </div>
+
+      <form id="primaryForm" onsubmit="handlePrimarySubmit(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="text" id="phone" placeholder="0300-1234567" maxlength="12" required oninput="formatPhone(this)" />
+          </div>
+
+          <div class="form-group">
+            <label for="cnic">CNIC Number <span class="req">*</span></label>
+            <input type="text" id="cnic" placeholder="35202-1234567-1" maxlength="15" required oninput="formatCNIC(this)" />
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of Birth <span class="req">*</span></label>
+            <input type="date" id="dob" required />
+          </div>
+
+          <div class="form-group">
+            <label for="headName">Head of Family Name <span class="req">*</span></label>
+            <input type="text" id="headName" placeholder="e.g. Muhammad Ali" required />
+          </div>
+
+          <div class="form-group">
+            <label for="mohalla">Mohalla / Ward / Street No.</label>
+            <input type="text" id="mohalla" placeholder="e.g. Mohalla Masjid Wala, Ward 3" />
+          </div>
+
+          <div class="form-group">
+            <label for="houseNo">House Number</label>
+            <input type="text" id="houseNo" placeholder="e.g. H-104" />
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <span style="font-size: 0.82rem; color: var(--text-muted);">* Tamaam zaroori maloomat darj karne ke baad Family Members ka option khulega.</span>
+          <button type="submit" class="btn btn-primary">Verify & Open Family Members &rarr;</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STEP 2: Add Family Members -->
+    <section id="step-2" class="card hidden">
+      <div class="citizen-banner" id="banner-step-2"></div>
+
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Step 2: Add Family Members</h2>
+          <p class="card-subtitle">Is ghar ke baqi afrad (Family Members) ka record shaamil karein.</p>
+        </div>
+      </div>
+
+      <form id="familyForm" onsubmit="addFamilyMember(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="memName">Member Full Name <span class="req">*</span></label>
+            <input type="text" id="memName" placeholder="e.g. Fatima Bibi" required />
+          </div>
+
+          <div class="form-group">
+            <label for="memRelation">Relation with Head <span class="req">*</span></label>
+            <select id="memRelation" required>
+              <option value="">Select Relation...</option>
+              <option value="Wife">Wife (Biwi)</option>
+              <option value="Husband">Husband (Shohar)</option>
+              <option value="Son">Son (Beta)</option>
+              <option value="Daughter">Daughter (Beti)</option>
+              <option value="Father">Father (Walid)</option>
+              <option value="Mother">Mother (Walida)</option>
+              <option value="Brother">Brother (Bhai)</option>
+              <option value="Sister">Sister (Behan)</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="memCnic">CNIC / B-Form Number</label>
+            <input type="text" id="memCnic" placeholder="35202-0000000-0" maxlength="15" oninput="formatCNIC(this)" />
+          </div>
+
+          <div class="form-group">
+            <label for="memDob">Date of Birth <span class="req">*</span></label>
+            <input type="date" id="memDob" required />
+          </div>
+
+          <div class="form-group">
+            <label for="memGender">Gender <span class="req">*</span></label>
+            <select id="memGender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="memOccupation">Education / Occupation</label>
+            <input type="text" id="memOccupation" placeholder="e.g. Student / Farmer / Teacher" />
+          </div>
+        </div>
+
+        <div style="margin-top: 1.25rem;">
+          <button type="submit" class="btn btn-primary">+ Add Family Member</button>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Relation</th>
+              <th>CNIC / B-Form</th>
+              <th>DOB (Age)</th>
+              <th>Gender</th>
+              <th>Occupation</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="familyTableBody">
+            <tr><td colspan="7" class="empty-state">Abhi koi family member add nahi kiya gaya.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(1)">&larr; Back to Verification</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep(3)">Proceed to Complaint Portal &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Complaint System -->
+    <section id="step-3" class="card hidden">
+      <div class="citizen-banner" id="banner-step-3"></div>
+
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Step 3: Village Complaint Portal</h2>
+          <p class="card-subtitle">Gaon ke masail (Bijli, Pani, Road, Safai waghera) ki shikayat darj karein.</p>
+        </div>
+      </div>
+
+      <form id="complaintForm" onsubmit="submitComplaint(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="compCategory">Complaint Category <span class="req">*</span></label>
+            <select id="compCategory" required>
+              <option value="">Select Issue Type...</option>
+              <option value="Electricity / Bijli">Electricity / Transformer Issue</option>
+              <option value="Water Supply / Pani">Clean Water / Tube Well Issue</option>
+              <option value="Road & Streets">Street / Road Repair</option>
+              <option value="Sanitation / Safai">Drainage & Sanitation (Safai)</option>
+              <option value="Health / Dispensary">Basic Health Unit / Dispensary</option>
+              <option value="Security / Street Lights">Street Lights & Security</option>
+              <option value="Other">Other Village Matter</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="compPriority">Urgency Level <span class="req">*</span></label>
+            <select id="compPriority" required>
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent (Jaldi Hal Karein)</option>
+              <option value="Emergency">Emergency</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="compLocation">Exact Location / Mohalla <span class="req">*</span></label>
+            <input type="text" id="compLocation" placeholder="e.g. Near Main Chowk / School Road" required />
+          </div>
+
+          <div class="form-group full-width">
+            <label for="compDesc">Complaint Details <span class="req">*</span></label>
+            <textarea id="compDesc" rows="3" placeholder="Apni shikayat ki tafseel yahan likhein..." required></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.25rem;">
+          <button type="submit" class="btn btn-primary">Submit Complaint</button>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Category</th>
+              <th>Location & Details</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="complaintTableBody">
+            <tr><td colspan="6" class="empty-state">Koi shikayat darj nahi ki gayi.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-secondary" onclick="goToStep(2)">&larr; Back to Family Members</button>
+        <button type="button" class="btn btn-primary" onclick="goToStep(4)">View Full Village Database &rarr;</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Village Database Overview -->
+    <section id="step-4" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Village Database & Live Directory</h2>
+          <p class="card-subtitle">Poore gaon ke registered gharane, abaadi aur shikayat ka mukammal record.</p>
+        </div>
+        <button type="button" class="btn btn-danger-sm" onclick="clearAllDatabase()">Reset All Data</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p>Total Registered Families</p>
+          <h3 id="statFamilies">0</h3>
+        </div>
+        <div class="stat-card">
+          <p>Total Citizens (Population)</p>
+          <h3 id="statCitizens">0</h3>
+        </div>
+        <div class="stat-card">
+          <p>Active Complaints</p>
+          <h3 id="statComplaints" style="color: var(--warning);">0</h3>
+        </div>
+        <div class="stat-card">
+          <p>Resolved Complaints</p>
+          <h3 id="statResolved" style="color: var(--success);">0</h3>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <input type="text" id="searchDb" placeholder="Search by Name, CNIC, Phone Number or Mohalla..." oninput="renderDatabase()" />
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Head of Family</th>
+              <th>CNIC & Phone</th>
+              <th>DOB</th>
+              <th>Mohalla / House</th>
+              <th>Family Members</th>
+              <th>Complaints</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="databaseTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Message</div>
+
+  <script>
+    // LocalStorage Database State
+    let villageDB = JSON.parse(localStorage.getItem('smartVillageDB')) || [];
+    let activeCitizenId = null;
+
+    // Helper: Save to LocalStorage
+    function saveDB() {
+      localStorage.setItem('smartVillageDB', JSON.stringify(villageDB));
+    }
+
+    // Helper: Show Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // Formatters
+    function formatCNIC(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 13);
+      if (v.length > 5 && v.length <= 12) {
+        v = v.slice(0, 5) + '-' + v.slice(5);
+      } else if (v.length > 12) {
+        v = v.slice(0, 5) + '-' + v.slice(5, 12) + '-' + v.slice(12);
+      }
+      input.value = v;
+    }
+
+    function formatPhone(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 4) {
+        v = v.slice(0, 4) + '-' + v.slice(4);
+      }
+      input.value = v;
+    }
+
+    function calculateAge(dobString) {
+      if (!dobString) return '-';
+      const dob = new Date(dobString);
+      const diff = Date.now() - dob.getTime();
+      const age = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+      return age >= 0 ? age + ' yrs' : '0 yrs';
+    }
+
+    // Navigation
+    function goToStep(stepNumber) {
+      if ((stepNumber === 2 || stepNumber === 3) && !activeCitizenId) {
+        showToast('Pehle Step 1 mein Phone, CNIC aur DOB darj karein!');
+        return;
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`step-${i}`).classList.add('hidden');
+        document.getElementById(`nav-step-${i}`).classList.remove('active');
+      }
+
+      document.getElementById(`step-${stepNumber}`).classList.remove('hidden');
+      document.getElementById(`nav-step-${stepNumber}`).classList.add('active');
+
+      if (stepNumber === 2 || stepNumber === 3) {
+        renderBanners();
+        renderFamilyTable();
+        renderComplaintsTable();
+      }
+      if (stepNumber === 4) {
+        renderDatabase();
+      }
+    }
+
+    // Demo Fill
+    function fillDemoCitizen() {
+      document.getElementById('phone').value = '0300-4567890';
+      document.getElementById('cnic').value = '35202-7654321-1';
+      document.getElementById('dob').value = '1988-05-14';
+      document.getElementById('headName').value = 'Chaudhary Usman';
+      document.getElementById('mohalla').value = 'Mohalla Noorani, Ward 2';
+      document.getElementById('houseNo').value = 'H-45';
+      showToast('Demo data fill ho gaya! Ab Verify button dabayein.');
+    }
+
+    // Step 1 Submit
+    function handlePrimarySubmit(e) {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value.trim();
+      const cnic = document.getElementById('cnic').value.trim();
+      const dob = document.getElementById('dob').value;
+      const headName = document.getElementById('headName').value.trim();
+      const mohalla = document.getElementById('mohalla').value.trim() || 'Main Village';
+      const houseNo = document.getElementById('houseNo').value.trim() || 'N/A';
+
+      if (phone.replace(/\D/g, '').length < 11) {
+        showToast('Valid 11-digit Phone Number darj karein (e.g. 0300-1234567)');
+        return;
+      }
+      if (cnic.replace(/\D/g, '').length < 13) {
+        showToast('Valid 13-digit CNIC darj karein!');
+        return;
+      }
+
+      // Check if CNIC already exists
+      let existing = villageDB.find(c => c.cnic === cnic);
+      if (existing) {
+        existing.phone = phone;
+        existing.dob = dob;
+        existing.headName = headName;
+        existing.mohalla = mohalla;
+        existing.houseNo = houseNo;
+        activeCitizenId = existing.id;
+        showToast('Existing citizen record load ho gaya!');
+      } else {
+        const newCitizen = {
+          id: 'HH-' + Date.now(),
+          phone,
+          cnic,
+          dob,
+          headName,
+          mohalla,
+          houseNo,
+          members: [],
+          complaints: []
+        };
+        villageDB.push(newCitizen);
+        activeCitizenId = newCitizen.id;
+        showToast('Verification successful! Ab Family Members add karein.');
+      }
+
+      saveDB();
+      unlockSteps();
+      goToStep(2);
+    }
+
+    function unlockSteps() {
+      document.getElementById('nav-step-1').classList.add('completed');
+      document.getElementById('nav-step-2').disabled = false;
+      document.getElementById('nav-step-3').disabled = false;
+    }
+
+    function getActiveCitizen() {
+      return villageDB.find(c => c.id === activeCitizenId);
+    }
+
+    // Render Citizen Info Banner
+    function renderBanners() {
+      const citizen = getActiveCitizen();
+      if (!citizen) return;
+      const html = `
+        <div class="citizen-meta">
+          <div><strong>Head of Family</strong>${citizen.headName}</div>
+          <div><strong>Phone Number</strong>${citizen.phone}</div>
+          <div><strong>CNIC Number</strong>${citizen.cnic}</div>
+          <div><strong>Date of Birth</strong>${citizen.dob} (${calculateAge(citizen.dob)})</div>
+          <div><strong>Address</strong>${citizen.mohalla} (${citizen.houseNo})</div>
+        </div>
+        <span class="badge badge-resolved">Verified Household</span>
+      `;
+      document.getElementById('banner-step-2').innerHTML = html;
+      document.getElementById('banner-step-3').innerHTML = html;
+    }
+
+    // Step 2: Family Members
+    function addFamilyMember(e) {
+      e.preventDefault();
+      const citizen = getActiveCitizen();
+      if (!citizen) return;
+
+      const member = {
+        id: 'MEM-' + Date.now(),
+        name: document.getElementById('memName').value.trim(),
+        relation: document.getElementById('memRelation').value,
+        cnic: document.getElementById('memCnic').value.trim() || 'N/A',
+        dob: document.getElementById('memDob').value,
+        gender: document.getElementById('memGender').value,
+        occupation: document.getElementById('memOccupation').value.trim() || 'N/A'
+      };
+
+      citizen.members.push(member);
+      saveDB();
+      document.getElementById('familyForm').reset();
+      renderFamilyTable();
+      showToast('Family member add ho gaya!');
+    }
+
+    function deleteMember(memId) {
+      const citizen = getActiveCitizen();
+      if (!citizen) return;
+      citizen.members = citizen.members.filter(m => m.id !== memId);
+      saveDB();
+      renderFamilyTable();
+      showToast('Family member remove kar diya gaya.');
+    }
+
+    function renderFamilyTable() {
+      const citizen = getActiveCitizen();
+      const tbody = document.getElementById('familyTableBody');
+      if (!citizen || citizen.members.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Abhi koi family member add nahi kiya gaya.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = citizen.members.map(m => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.relation}</td>
+          <td>${m.cnic}</td>
+          <td>${m.dob} <small style="color:var(--text-muted)">(${calculateAge(m.dob)})</small></td>
+          <td>${m.gender}</td>
+          <td>${m.occupation}</td>
+          <td><button class="btn-danger-sm" onclick="deleteMember('${m.id}')">Remove</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // Step 3: Complaints
+    function submitComplaint(e) {
+      e.preventDefault();
+      const citizen = getActiveCitizen();
+      if (!citizen) return;
+
+      const complaint = {
+        id: 'CMP-' + Math.floor(1000 + Math.random() * 9000),
+        category: document.getElementById('compCategory').value,
+        priority: document.getElementById('compPriority').value,
+        location: document.getElementById('compLocation').value.trim(),
+        description: document.getElementById('compDesc').value.trim(),
+        status: 'Pending',
+        date: new Date().toLocaleDateString()
+      };
+
+      citizen.complaints.unshift(complaint);
+      saveDB();
+      document.getElementById('complaintForm').reset();
+      renderComplaintsTable();
+      showToast(`Complaint #${complaint.id} darj ho gayi!`);
+    }
+
+    function toggleComplaintStatus(compId) {
+      const citizen = getActiveCitizen();
+      if (!citizen) return;
+      const comp = citizen.complaints.find(c => c.id === compId);
+      if (comp) {
+        if (comp.status === 'Pending') comp.status = 'In Progress';
+        else if (comp.status === 'In Progress') comp.status = 'Resolved';
+        else comp.status = 'Pending';
+        saveDB();
+        renderComplaintsTable();
+        showToast(`Status updated to: ${comp.status}`);
+      }
+    }
+
+    function renderComplaintsTable() {
+      const citizen = getActiveCitizen();
+      const tbody = document.getElementById('complaintTableBody');
+      if (!citizen || citizen.complaints.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Koi shikayat darj nahi ki gayi.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = citizen.complaints.map(c => {
+        const statusClass = c.status === 'Resolved' ? 'badge-resolved' : (c.status === 'In Progress' ? 'badge-progress' : 'badge-pending');
+        const prioClass = c.priority === 'Emergency' ? 'badge-urgent' : 'badge-pending';
+        return `
+          <tr>
+            <td><strong>#${c.id}</strong><br><small style="color:var(--text-muted)">${c.date}</small></td>
+            <td>${c.category}</td>
+            <td><strong>${c.location}</strong><br><small style="color:var(--text-muted)">${c.description}</small></td>
+            <td><span class="badge ${c.priority === 'Normal' ? 'badge-progress' : prioClass}">${c.priority}</span></td>
+            <td><span class="badge ${statusClass}">${c.status}</span></td>
+            <td><button class="btn btn-secondary" style="padding:5px 10px; font-size:0.78rem;" onclick="toggleComplaintStatus('${c.id}')">Update Status</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Step 4: Database Overview
+    function renderDatabase() {
+      const query = (document.getElementById('searchDb').value || '').toLowerCase();
+      const tbody = document.getElementById('databaseTableBody');
+
+      let totalPopulation = 0;
+      let activeComplaints = 0;
+      let resolvedComplaints = 0;
+
+      villageDB.forEach(hh => {
+        totalPopulation += 1 + hh.members.length;
+        hh.complaints.forEach(c => {
+          if (c.status === 'Resolved') resolvedComplaints++;
+          else activeComplaints++;
+        });
+      });
+
+      document.getElementById('statFamilies').textContent = villageDB.length;
+      document.getElementById('statCitizens').textContent = totalPopulation;
+      document.getElementById('statComplaints').textContent = activeComplaints;
+      document.getElementById('statResolved').textContent = resolvedComplaints;
+
+      const filtered = villageDB.filter(hh =>
+        hh.headName.toLowerCase().includes(query) ||
+        hh.cnic.includes(query) ||
+        hh.phone.includes(query) ||
+        hh.mohalla.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Database mein koi record nahi mila.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(hh => `
+        <tr>
+          <td><strong>${hh.headName}</strong></td>
+          <td>${hh.cnic}<br><small style="color:var(--text-muted)">${hh.phone}</small></td>
+          <td>${hh.dob}</td>
+          <td>${hh.mohalla}<br><small style="color:var(--text-muted)">House: ${hh.houseNo}</small></td>
+          <td><span class="badge badge-progress">${hh.members.length + 1} Total (${hh.members.length} added)</span></td>
+          <td><span class="badge ${hh.complaints.length > 0 ? 'badge-pending' : 'badge-resolved'}">${hh.complaints.length} Complaints</span></td>
+          <td><button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="loadHousehold('${hh.id}')">Open / Edit</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function loadHousehold(id) {
+      const hh = villageDB.find(c => c.id === id);
+      if (!hh) return;
+      activeCitizenId = hh.id;
+      document.getElementById('phone').value = hh.phone;
+      document.getElementById('cnic').value = hh.cnic;
+      document.getElementById('dob').value = hh.dob;
+      document.getElementById('headName').value = hh.headName;
+      document.getElementById('mohalla').value = hh.mohalla;
+      document.getElementById('houseNo').value = hh.houseNo;
+      unlockSteps();
+      goToStep(2);
+      showToast(`${hh.headName} ka record open ho gaya.`);
+    }
+
+    function startNewHousehold() {
+      activeCitizenId = null;
+      document.getElementById('primaryForm').reset();
+      document.getElementById('nav-step-1').classList.remove('completed');
+      document.getElementById('nav-step-2').disabled = true;
+      document.getElementById('nav-step-3').disabled = true;
+      goToStep(1);
+      showToast('Naye gharane ki registration shuru karein.');
+    }
+
+    function clearAllDatabase() {
+      if (confirm('Kya aap waqai poora Village Database delete karna chahte hain?')) {
+        villageDB = [];
+        saveDB();
+        startNewHousehold();
+        renderDatabase();
+        showToast('Database clear kar diya gaya.');
+      }
+    }
+
+    // Initialize Database view stats on load
+    renderDatabase();
+  </script>
+</body>
+</html>
